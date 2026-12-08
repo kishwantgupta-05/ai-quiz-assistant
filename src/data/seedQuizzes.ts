@@ -1,0 +1,215 @@
+import type {
+  GeneratedQuiz,
+  LeaderboardEntry,
+  QuizHistoryItem,
+  SavedQuizItem,
+  UserProfile,
+} from '../types/quiz';
+
+export const DEMO_USER_PROFILE: UserProfile = {
+  uid: 'demo_learner_01',
+  name: 'Aarav Sharma',
+  email: 'aarav.sharma@example.edu',
+  verifiedStatus: true,
+  totalScore: 285,
+  quizzesCompleted: 4,
+  createdAt: '2026-12-01T09:00:00.000Z',
+  updatedAt: '2026-12-08T10:30:00.000Z',
+};
+
+export const DAILY_CHALLENGE_QUIZ: GeneratedQuiz = {
+  id: 'daily_challenge_today',
+  topic: 'Science & Space Exploration',
+  difficulty: 'Medium',
+  questionCount: 5,
+  isDailyChallenge: true,
+  questions: [
+    {
+      id: 'dc_1',
+      question: 'Which phenomenon causes light from distant galaxies to shift toward longer wavelengths as the universe expands?',
+      options: ['Cosmological redshift', 'Gravitational lensing', 'Photoelectric effect', 'Rayleigh scattering'],
+      correctIndex: 0,
+      explanation: 'Cosmological redshift occurs because the expansion of space stretches the wavelength of traveling photons.',
+    },
+    {
+      id: 'dc_2',
+      question: 'What is the primary energy source that powers main-sequence stars like the Sun?',
+      options: ['Uranium fission', 'Hydrogen-to-helium nuclear fusion', 'Gravitational contraction alone', 'Chemical combustion'],
+      correctIndex: 1,
+      explanation: 'Main-sequence stars fuse hydrogen nuclei into helium in their cores via the proton-proton chain or CNO cycle.',
+    },
+    {
+      id: 'dc_3',
+      question: 'Which molecule carries genetic instructions from DNA in the nucleus to ribosomes in the cytoplasm?',
+      options: ['Transfer RNA (tRNA)', 'Messenger RNA (mRNA)', 'Adenosine triphosphate (ATP)', 'Phospholipid'],
+      correctIndex: 1,
+      explanation: 'Messenger RNA (mRNA) transcribes genetic code from DNA and delivers it to ribosomes for protein synthesis.',
+    },
+    {
+      id: 'dc_4',
+      question: 'At standard atmospheric pressure, why does water exhibit a relatively high boiling point compared to H2S?',
+      options: ['Ionic bonding', 'Intermolecular hydrogen bonding', 'Covalent network structure', 'Metallic delocalization'],
+      correctIndex: 1,
+      explanation: 'Strong hydrogen bonds between polar H2O molecules require significantly more thermal energy to overcome.',
+    },
+    {
+      id: 'dc_5',
+      question: 'Which space telescope primarily observes the universe in the infrared spectrum from the Sun-Earth L2 point?',
+      options: ['Hubble Space Telescope', 'James Webb Space Telescope', 'Chandra X-ray Observatory', 'Kepler Space Telescope'],
+      correctIndex: 1,
+      explanation: 'JWST operates at L2 with a five-layer sunshield to detect faint infrared signals from the early universe.',
+    },
+  ],
+};
+
+export const DEMO_HISTORY: QuizHistoryItem[] = [
+  {
+    id: 'demo_hist_1',
+    userId: 'demo_learner_01',
+    topic: 'Computer Science Fundamentals',
+    difficulty: 'Medium',
+    questionCount: 5,
+    score: 75,
+    correctCount: 5,
+    wrongCount: 0,
+    percentage: 100,
+    durationSeconds: 142,
+    questions: [
+      {
+        id: 'cs_1',
+        question: 'What is the average-case time complexity of binary search on a sorted array of n elements?',
+        options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
+        correctIndex: 1,
+        explanation: 'Binary search halves the search interval on each comparison, yielding logarithmic complexity.',
+      },
+      {
+        id: 'cs_2',
+        question: 'Which data structure follows the Last-In, First-Out (LIFO) principle?',
+        options: ['Queue', 'Stack', 'Hash Table', 'Binary Heap'],
+        correctIndex: 1,
+        explanation: 'A stack pushes and pops elements from the top, making the most recently added item the first removed.',
+      },
+      {
+        id: 'cs_3',
+        question: 'In HTTP, which status code indicates that a resource was successfully created?',
+        options: ['200 OK', '201 Created', '304 Not Modified', '403 Forbidden'],
+        correctIndex: 1,
+        explanation: 'HTTP 201 Created confirms that the request succeeded and led to the creation of a new resource.',
+      },
+      {
+        id: 'cs_4',
+        question: 'Which protocol translates human-readable domain names into IP addresses?',
+        options: ['DHCP', 'DNS', 'SMTP', 'ARP'],
+        correctIndex: 1,
+        explanation: 'The Domain Name System (DNS) resolves hostnames such as example.com to IP addresses.',
+      },
+      {
+        id: 'cs_5',
+        question: 'Which SQL clause is used to filter grouped aggregate rows after GROUP BY?',
+        options: ['WHERE', 'HAVING', 'ORDER BY', 'DISTINCT'],
+        correctIndex: 1,
+        explanation: 'HAVING filters groups created by GROUP BY, whereas WHERE filters individual rows before grouping.',
+      },
+    ],
+    userAnswers: [1, 1, 1, 1, 1],
+    createdAt: '2026-12-07T16:20:00.000Z',
+  },
+  {
+    id: 'demo_hist_2',
+    userId: 'demo_learner_01',
+    topic: 'World History',
+    difficulty: 'Easy',
+    questionCount: 5,
+    score: 40,
+    correctCount: 4,
+    wrongCount: 1,
+    percentage: 80,
+    durationSeconds: 185,
+    questions: DAILY_CHALLENGE_QUIZ.questions,
+    userAnswers: [0, 1, 1, 0, 1],
+    createdAt: '2026-12-05T11:10:00.000Z',
+  },
+];
+
+export const DEMO_SAVED_QUIZZES: SavedQuizItem[] = [
+  {
+    id: 'demo_saved_1',
+    userId: 'demo_learner_01',
+    topic: 'Calculus & Linear Algebra',
+    difficulty: 'Hard',
+    questionCount: 5,
+    questions: [
+      {
+        id: 'math_1',
+        question: 'What is the derivative of f(x) = ln(x) with respect to x (for x > 0)?',
+        options: ['1/x', 'x', 'e^x', 'ln(x)/x'],
+        correctIndex: 0,
+        explanation: 'The natural logarithm function ln(x) has derivative 1/x for all positive real x.',
+      },
+      {
+        id: 'math_2',
+        question: 'For a 2x2 matrix [[a, b], [c, d]], when is the matrix invertible?',
+        options: ['a + d != 0', 'ad - bc != 0', 'ab - cd == 0', 'a == d'],
+        correctIndex: 1,
+        explanation: 'A square matrix is invertible if and only if its determinant ad - bc is non-zero.',
+      },
+      {
+        id: 'math_3',
+        question: 'What is the sum of eigenvalues of any square matrix equal to?',
+        options: ['Determinant', 'Rank', 'Trace', 'Nullity'],
+        correctIndex: 2,
+        explanation: 'The trace of a matrix (sum of diagonal entries) equals the sum of its eigenvalues.',
+      },
+      {
+        id: 'math_4',
+        question: 'What is the value of the definite integral of cos(x) from 0 to pi/2?',
+        options: ['0', '1', '-1', 'pi/2'],
+        correctIndex: 1,
+        explanation: 'The antiderivative of cos(x) is sin(x), and sin(pi/2) - sin(0) = 1 - 0 = 1.',
+      },
+      {
+        id: 'math_5',
+        question: 'Two non-zero vectors u and v are orthogonal if and only if:',
+        options: ['u . v = 1', 'u . v = 0', 'u x v = 0', '|u| = |v|'],
+        correctIndex: 1,
+        explanation: 'Orthogonal vectors meet at 90 degrees, making cos(90 deg) = 0 and their dot product zero.',
+      },
+    ],
+    createdAt: '2026-12-06T14:40:00.000Z',
+  },
+];
+
+export const DEMO_LEADERBOARD: LeaderboardEntry[] = [
+  {
+    uid: 'leader_1',
+    displayName: 'Maya Lin',
+    totalScore: 460,
+    quizzesCompleted: 7,
+    bestAccuracy: 100,
+    updatedAt: '2026-12-08T09:00:00.000Z',
+  },
+  {
+    uid: 'leader_2',
+    displayName: 'Daniel Okafor',
+    totalScore: 390,
+    quizzesCompleted: 6,
+    bestAccuracy: 90,
+    updatedAt: '2026-12-07T20:15:00.000Z',
+  },
+  {
+    uid: 'demo_learner_01',
+    displayName: 'Aarav Sharma',
+    totalScore: 285,
+    quizzesCompleted: 4,
+    bestAccuracy: 100,
+    updatedAt: '2026-12-08T10:30:00.000Z',
+  },
+  {
+    uid: 'leader_4',
+    displayName: 'Sofia Alvarez',
+    totalScore: 220,
+    quizzesCompleted: 3,
+    bestAccuracy: 80,
+    updatedAt: '2026-12-06T18:05:00.000Z',
+  },
+];

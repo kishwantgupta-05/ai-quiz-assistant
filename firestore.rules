@@ -1,0 +1,198 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidDifficulty(diff) {
+      return diff is string && diff in ['Easy', 'Medium', 'Hard'];
+    }
+
+    function isValidQuestionCount(count) {
+      return count is int && (count == 5 || count == 10);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'name', 'email', 'verifiedStatus',
+          'totalScore', 'quizzesCompleted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'name', 'email', 'verifiedStatus', 'photoUrl',
+          'totalScore', 'quizzesCompleted', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.verifiedStatus is bool
+        && data.verifiedStatus == (request.auth.token.email_verified == true)
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500))
+        && data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 1000000
+        && data.quizzesCompleted is int && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'totalScore', 'quizzesCompleted', 'bestAccuracy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'photoUrl', 'totalScore', 'quizzesCompleted', 'bestAccuracy', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500))
+        && data.totalScore is number && data.totalScore >= 0 && data.totalScore <= 1000000
+        && data.quizzesCompleted is int && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 100000
+        && data.bestAccuracy is number && data.bestAccuracy >= 0 && data.bestAccuracy <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuizHistory(data, historyId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'topic', 'difficulty', 'questionCount',
+          'score', 'correctCount', 'wrongCount', 'percentage',
+          'durationSeconds', 'questions', 'userAnswers', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'topic', 'difficulty', 'questionCount',
+          'score', 'correctCount', 'wrongCount', 'percentage',
+          'durationSeconds', 'questions', 'userAnswers', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == historyId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120
+        && isValidDifficulty(data.difficulty)
+        && isValidQuestionCount(data.questionCount)
+        && data.score is number && data.score >= 0 && data.score <= 1000
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 10
+        && data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= 10
+        && data.percentage is number && data.percentage >= 0 && data.percentage <= 100
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 600
+        && data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 10
+        && data.questions[0] is map
+        && data.userAnswers is list && data.userAnswers.size() >= 1 && data.userAnswers.size() <= 10
+        && data.userAnswers[0] is int
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedQuiz(data, savedId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'topic', 'difficulty', 'questionCount', 'questions', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'topic', 'difficulty', 'questionCount', 'questions', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == savedId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120
+        && isValidDifficulty(data.difficulty)
+        && isValidQuestionCount(data.questionCount)
+        && data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 10
+        && data.questions[0] is map
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Private User Profile (PII isolated to owner)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Sync verification status
+          (incoming().diff(existing()).affectedKeys().hasOnly(['verifiedStatus', 'updatedAt'])) ||
+          // Action: Update verified profile & quiz stats
+          (isEmailVerified() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'photoUrl', 'totalScore', 'quizzesCompleted', 'verifiedStatus', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    // 2. Public Leaderboard (No PII, verified users only)
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && isEmailVerified();
+      allow list: if isEmailVerified() && resource.data.uid is string && resource.data.totalScore is number;
+      allow create: if isValidId(userId)
+        && isEmailVerified()
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isEmailVerified()
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'totalScore', 'quizzesCompleted', 'bestAccuracy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 3. Quiz History (Strictly owner-scoped)
+    match /quizHistory/{historyId} {
+      allow get: if isValidId(historyId) && isEmailVerified() && existing().userId == request.auth.uid;
+      allow list: if isEmailVerified() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(historyId)
+        && isEmailVerified()
+        && isValidQuizHistory(incoming(), historyId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(historyId) && isEmailVerified() && existing().userId == request.auth.uid;
+    }
+
+    // 4. Saved Quizzes (Strictly owner-scoped)
+    match /savedQuizzes/{savedId} {
+      allow get: if isValidId(savedId) && isEmailVerified() && existing().userId == request.auth.uid;
+      allow list: if isEmailVerified() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(savedId)
+        && isEmailVerified()
+        && isValidSavedQuiz(incoming(), savedId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(savedId) && isEmailVerified() && existing().userId == request.auth.uid;
+    }
+  }
+}
